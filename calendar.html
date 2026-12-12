@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cute month calendar</title>
+<meta name="claude:search" content="A cute month calendar widget made to embed in Notion, with spiral binding rings across the top like a wall calendar. Cupid pink background with cream numbers, today circled, and arrows to change months. Little hearts and sparkles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--lychee:#EDECDB;--melon:#E5A9A9;--cupid:#E6748E;--teal:#6BB1AD}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--lychee);font:16px/1.4 Quicksand,system-ui,sans-serif;display:flex;padding:24px 8px 8px}
+.rings{position:absolute;top:-16px;left:28px;right:28px;display:flex;justify-content:space-between;z-index:2;pointer-events:none}
+.rings i{position:relative;width:12px;height:34px}
+.rings i::before{content:"";position:absolute;left:1px;right:1px;bottom:2px;height:12px;border-radius:50%;background:#b84d66}
+.rings i::after{content:"";position:absolute;left:3px;width:6px;top:0;height:28px;border-radius:4px;background:linear-gradient(90deg,#c9c7b2,#fbfaf0 45%,#d8d6c1);box-shadow:0 2px 3px rgba(90,30,45,.35)}
+@keyframes tw{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.w{position:relative;flex:1;max-width:420px;margin:0 auto;align-self:flex-start;border-radius:22px;padding:26px 16px 16px;background:linear-gradient(160deg,var(--cupid),#d9607c);color:var(--lychee);box-shadow:0 8px 24px rgba(230,116,142,.25);display:flex;flex-direction:column}
+.deco{position:absolute;pointer-events:none}
+.spk{animation:tw 2.6s ease-in-out infinite}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+header button{width:36px!important;height:36px!important}
+h1{margin:0;font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:28px;line-height:1.05;text-align:center;flex:1}
+h1 small{display:block;font-family:Quicksand,sans-serif;font-style:normal;font-size:13px;font-weight:600;opacity:.85}
+header button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(237,236,219,.6);background:transparent;color:var(--lychee);font:700 18px Quicksand,sans-serif;cursor:pointer;flex:none}
+header button:hover{background:rgba(237,236,219,.18)}
+button:focus-visible{outline:3px solid var(--lychee);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.dn{font-size:12px;font-weight:700;opacity:.8;padding-bottom:4px}
+.d{display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:600;font-size:14px;height:28px;width:28px;margin:auto}
+.d.o{opacity:.4}
+.d.t{background:var(--lychee);color:var(--cupid);font-weight:700;box-shadow:0 3px 8px rgba(120,40,60,.25)}
+#today{align-self:center;margin-top:8px;min-height:32px!important;background:var(--lychee);color:var(--cupid);border:0;border-radius:999px;min-height:40px;padding:0 18px;font:700 13px Quicksand,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<section class="w" aria-label="Month calendar">
+  <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <svg class="deco" style="top:28px;left:16px" width="18" height="18" viewBox="0 0 24 24"><path class="spk" fill="#EDECDB" d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z"/></svg>
+  <svg class="deco" style="bottom:16px;right:18px" width="20" height="18" viewBox="0 0 24 22"><path fill="#EDECDB" opacity=".6" d="M12 21s-9-5.6-11-11C-.4 5 3 1 6.5 1 9 1 11 3 12 4.5 13 3 15 1 17.5 1 21 1 24.4 5 23 10c-2 5.4-11 11-11 11z"/></svg>
+  <svg class="deco" style="bottom:18px;left:20px" width="14" height="14" viewBox="0 0 24 24"><path class="spk" style="animation-delay:1.3s" fill="#EDECDB" d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z"/></svg>
+  <header>
+    <button id="prev" type="button" aria-label="Previous month">&lsaquo;</button>
+    <h1 id="title"></h1>
+    <button id="next" type="button" aria-label="Next month">&rsaquo;</button>
+  </header>
+  <div class="grid" id="grid"></div>
+  <button id="today" type="button" hidden>back to today</button>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DN=['Su','Mo','Tu','We','Th','Fr','Sa'];
+let y,m;
+const draw=()=>{
+  const now=new Date(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate(),start=first.getDay();
+  $('title').innerHTML=first.toLocaleDateString([], {month:'long'})+'<small>'+y+'</small>';
+  let h=DN.map(d=>`<div class="dn">${d}</div>`).join('');
+  for(let i=start-1;i>=0;i--)h+=`<div class="d o">${prevDays-i}</div>`;
+  for(let d=1;d<=days;d++){const t=y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate();h+=`<div class="d${t?' t':''}">${d}</div>`}
+  const tail=(7-(start+days)%7)%7;
+  for(let d=1;d<=tail;d++)h+=`<div class="d o">${d}</div>`;
+  $('grid').innerHTML=h;
+  $('today').hidden=y===now.getFullYear()&&m===now.getMonth();
+};
+const goToday=()=>{const n=new Date();y=n.getFullYear();m=n.getMonth();draw()};
+const shift=k=>{m+=k;if(m<0){m=11;y--}if(m>11){m=0;y++}draw()};
+$('prev').addEventListener('click',()=>shift(-1));
+$('next').addEventListener('click',()=>shift(1));
+$('today').addEventListener('click',goToday);
+goToday();
+setInterval(()=>{const n=new Date();if(!$('today').hidden)return;if(n.getMonth()!==m||n.getFullYear()!==y)goToday();else draw()},60000);
+}
+</script>
+</body>
+</html>
